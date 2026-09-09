@@ -1,0 +1,191 @@
+<div class="content-wrapper">
+    <div class="content-header">
+        <div class="container">
+            <h1 class="m-0 text-dark">Checkout - Carrinho de Compras</h1>
+        </div>
+    </div>
+    <section class="content">
+        <div class="container">
+            <div class="row">
+                <div class="col-12 mx-auto">
+                    <div class="invoice p-3 mb-3">
+                        <div class="row invoice-info">
+                            <div class="col-sm-4 invoice-col">
+                                De
+                                <address>
+                                    <strong>Doce Aurora</strong><br>
+                                    {{.Object.StoreConfig.PhysicalStoreAddress}}<br>
+                                    {{.Object.StoreConfig.PhysicalStoreCity}}
+                                    , {{.Object.StoreConfig.PhysicalStoreState}}
+                                    {{.Object.StoreConfig.PhysicalStorePostalCode}}<br>
+                                    Telefone: {{.Object.StoreConfig.PhysicalStorePhoneNumber}}<br>
+                                    Email: {{.Object.StoreConfig.PhysicalStoreEmail}}
+                                </address>
+                            </div>
+                            <!-- /.col -->
+                            <div class="col-sm-4 invoice-col" id="addressToDelivery">
+                                Para
+                                <address>
+                                    <strong>{{.Profile.FullName}}</strong><br>
+                                    {{.Profile.Address}}<br>
+                                    {{.Profile.City}}<br>
+                                    Telefone: {{.Profile.PhoneNumber}}<br>
+                                    Email: {{.Profile.User.Email}}
+                                </address>
+                            </div>
+                            <!-- /.col -->
+                            <div class="col-sm-4 invoice-col">
+                                <b>Carrinho #{{.Object.Order.ShoppingCart.ID}}</b><br>
+                                <br>
+                                <b>Data do Pedido:</b>
+                                {{.Object.Order.ShoppingCart.CreatedAt | date "02/01/2006 15:04h"}}<br>
+                                <b>Cliente:</b> {{.Profile.FullName}}
+                            </div>
+                            <!-- /.col -->
+                        </div>
+                        <!-- /.row -->
+                        <!-- Table row -->
+                        <div class="row">
+                            <div class="col-12 table-responsive">
+                                <table class="table table-striped">
+                                    <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Quantidade</th>
+                                        <th>Produto</th>
+                                        <th>Descrição</th>
+                                        <th>Subtotal</th>
+                                    </tr>
+                                    </thead>
+                                    <tbody>
+                                    {{range .Object.Order.ShoppingCart.Items}}
+                                    <tr>
+                                        <td>
+                                            <div style="display: flex; justify-content: center; align-items: center;">
+                                                <img id="previewImage"
+                                                     src="{{if .Product.Image}}{{.Product.Image}}{{else}}/images/600x400.svg{{end}}"
+                                                     alt="Pré-visualização da imagem"
+                                                     style="max-width: 4vh;height: auto;max-height: 4vh;">
+                                            </div>
+                                        </td>
+                                        <td>{{.Quantity}}</td>
+                                        <td>{{.Product.Name}}</td>
+                                        <td>{{abbrev 60 .Product.Description}}</td>
+                                        <td>R$ {{mulf .Quantity .ItemPrice}}</td>
+                                    </tr>
+                                    {{end}}
+                                    </tbody>
+                                </table>
+                            </div>
+                            <!-- /.col -->
+                        </div>
+                        <!-- /.row -->
+                        <div class="row">
+                            <!-- accepted payments column -->
+                            <div class="col-md-6">
+                                <form method="post" action="/orders/payment/{{.Object.Order.ShoppingCartID}}"
+                                      id="payment" class="form-row">
+                                    <input type="hidden" name="csrf" autocomplete="off"
+                                           value="{{ .csrfToken }}"/>
+                                    <div class="row">
+                                        <div class="col-12">
+                                            <p class="lead">Formas de Pagamento:</p>
+                                            <select class="form-control" id="paymentMethod" name="paymentMethod">
+                                                {{if .Object.StoreConfig.PaymentPixIsActive}}
+                                                <option value="Pix">Pix</option>
+                                                {{end}}
+                                                {{if .Object.StoreConfig.PaymentCashIsActive}}
+                                                <option value="Dinheiro">Dinheiro</option>
+                                                {{end}}
+                                            </select>
+                                        </div>
+                                        {{if .Object.StoreConfig.DeliveryIsActive}}
+                                        <div class="col-12 mt-2">
+                                            <p class="lead">Receber Produto Por:</p>
+                                            <select class="form-control" id="isDelivery" name="isDelivery">
+                                                {{if .Object.StoreConfig.DeliveryIsActive}}
+                                                <option value="1">Entregar no Endereço</option>
+                                                {{end}}
+                                                <option value="0">Retirada na Loja</option>
+                                            </select>
+                                        </div>
+                                        {{end}}
+                                    </div>
+                                </form>
+                            </div>
+                            <div class="col-md-6">
+                                <p class="lead">Valor da Compra</p>
+                                <div class="table-responsive">
+                                    <table class="table">
+                                        <tr>
+                                            <th style="width:50%">Subtotal:</th>
+                                            <td>R$ {{ printf "%.2f" .Object.Order.ShoppingCart.Total}}</td>
+                                        </tr>
+                                        {{if .Object.StoreConfig.DeliveryIsActive}}
+                                        <tr id="deliveryRow">
+                                            <th>Entrega:</th>
+                                            <td>R$ {{ printf "%.2f" .Object.StoreConfig.DeliveryPrice}}</td>
+                                        </tr>
+                                        {{end}}
+                                        <tr id="totalRow">
+                                            <th>Total:</th>
+                                            <td id="total"> R$ {{ printf "%.2f" .Object.Order.ShoppingCart.Total}}</td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            </div>
+                            <!-- /.col -->
+                        </div>
+                        <!-- /.row -->
+                        <div class="row no-print mt-4">
+                            <div class="col-12 d-flex flex-wrap align-items-center">
+                                <a href="/cart" class="btn btn-default mr-2 mb-2">
+                                    <i class="fas fa-arrow-left"></i> Voltar ao carrinho
+                                </a>
+
+                                <form method="post" action="/orders/cancel/{{.Object.Order.ID}}"
+                                      id="cancelCheckout" class="d-inline mb-2"
+                                      onsubmit="return confirm('Tem certeza de que deseja cancelar esta compra? O pedido será marcado como cancelado e você poderá iniciar uma nova compra.');">
+                                    <input type="hidden" name="csrf" autocomplete="off" value="{{ .csrfToken }}"/>
+                                    <button type="submit" class="btn btn-danger">
+                                        <i class="fas fa-times-circle"></i> Cancelar compra
+                                    </button>
+                                </form>
+
+                                <button type="submit" form="payment"
+                                        class="btn btn-success ml-auto mb-2">
+                                    <i class="far fa-credit-card"></i> Finalizar compra
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+<script>
+    $(document).ready(function () {
+        function updateDeliveryInfo() {
+            const isDelivery = $('#isDelivery').val();
+            const subtotal = parseFloat('{{.Object.Order.ShoppingCart.Total}}');
+
+            if (isDelivery === '1') {
+                const deliveryPrice = parseFloat('{{.Object.StoreConfig.DeliveryPrice}}');
+                const total = subtotal + deliveryPrice;
+
+                $('#total').text('R$ ' + total.toFixed(2));
+                $('#deliveryRow, #addressToDelivery').show();
+            } else {
+                $('#total').text('R$ ' + subtotal.toFixed(2));
+                $('#deliveryRow, #addressToDelivery').hide();
+            }
+        }
+
+        updateDeliveryInfo();
+
+        $('#isDelivery').change(function () {
+            updateDeliveryInfo();
+        });
+    });
+</script>

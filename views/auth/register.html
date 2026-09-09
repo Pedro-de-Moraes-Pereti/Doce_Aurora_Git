@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+    <meta content="width=device-width, initial-scale=1" name="viewport">
+    <title>Doce Aurora | Criar conta</title>
+    <!-- Google Font: Source Sans Pro -->
+    <link href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,400i,700&display=fallback"
+          rel="stylesheet">
+    <!-- Font Awesome -->
+    <link href="/plugins/fontawesome-free/css/all.min.css" rel="stylesheet">
+    <!-- icheck bootstrap -->
+    <link href="/plugins/icheck-bootstrap/icheck-bootstrap.min.css" rel="stylesheet">
+    <!-- Theme style -->
+    <link href="/dist/css/adminlte.min.css" rel="stylesheet">
+    <link href="/dist/css/doce-aurora.css" rel="stylesheet">
+</head>
+<body class="hold-transition register-page">
+<div class="register-box">
+    <div class="register-logo">
+        <a href="/auth/register"><b>Doce</b> Aurora</a>
+    </div>
+    <!-- /.login-logo -->
+    <div class="card">
+        <div class="card-body register-card-body">
+            <p class="login-box-msg">Crie sua conta na Doce Aurora</p>
+            <form action="/auth/register" id="registrationForm" method="post">
+                <input type="hidden" name="csrf" autocomplete="off" value="{{ .csrfToken }}"/>
+                <div class="form-row">
+                    <div class="form-group col-md-6">
+                        <input class="form-control" id="firstname" minlength="4" name="firstname"
+                               placeholder="Nome"
+                               type="text">
+                    </div>
+                    <div class="form-group col-md-6">
+                        <input class="form-control" id="lastname" name="lastname" placeholder="Sobrenome"
+                               type="text">
+                    </div>
+                </div>
+                <div class="input-group mb-3">
+                    <input class="form-control" id="email" name="email" placeholder="Email" type="email">
+                    <div class="input-group-append">
+                        <div class="input-group-text">
+                            <span class="fas fa-envelope"></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="input-group mb-3">
+                    <input class="form-control password-field" id="password" minlength="8" name="password"
+                           placeholder="Senha do usuário" required="required" type="password"/>
+                    <div class="input-group-append">
+                        <button class="input-group-text show-password-button" id="show-password-button" type="button">
+                            <span class="fas fa-eye" id="show-password-icon"></span>
+                        </button>
+                    </div>
+                </div>
+                <div class="input-group mb-3">
+                    <input class="form-control password-field" id="password2" placeholder="Digite a senha novamente"
+                           type="password">
+                    <div class="input-group-append">
+                        <div class="input-group-text">
+                            <span class="fas fa-lock"></span>
+                        </div>
+                    </div>
+                </div>
+                <div id="passwordError" style="display: none; color: red; text-align: center; margin-bottom: 10px;">
+                    As senhas não coincidem. Por favor, digite senhas iguais.
+                </div>
+                <div class="row">
+                    <div class="col-12">
+                        <button class="btn btn-primary btn-block" type="submit">Criar conta</button>
+                    </div>
+                </div>
+                <p class="mb-0 mt-2 text-center">
+                    <a class="text-center" href="/auth/login">Já tem cadastro? Entre aqui.</a>
+                </p>
+            </form>
+        </div>
+    </div>
+    <!-- /.card -->
+    {{template "snippets/message" .}}
+</div>
+<!-- /.register-box -->
+<!-- jQuery -->
+<script src="/plugins/jquery/jquery.min.js"></script>
+<!-- Bootstrap 4 -->
+<script src="/plugins/bootstrap/js/bootstrap.bundle.min.js"></script>
+<!-- AdminLTE App -->
+<script src="/dist/js/adminlte.min.js"></script>
+{{template "auth/scripts/password"}}
+<script>
+    $(document).ready(function () {
+        $('#registrationForm').submit(function (e) {
+            var senha = $('#password').val();
+            var confirmarSenha = $('#password2').val();
+
+            if (senha !== confirmarSenha) {
+                e.preventDefault();
+                $('#passwordError').show();
+            } else {
+                $('#passwordError').hide();
+            }
+        });
+
+        $('#password, #password2').on('keyup', function () {
+            $('#passwordError').hide();
+        });
+    });
+</script>
+</body>
+</html>

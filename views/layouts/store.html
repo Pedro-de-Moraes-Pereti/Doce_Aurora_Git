@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1" name="viewport"/>
+    <title>Doce Aurora | Confeitaria Online</title>
+
+    <!-- Google Font: Source Sans Pro -->
+    <style>
+        @font-face {
+            font-family: "Source Sans Pro";
+            font-style: italic;
+            font-weight: 400;
+            src: url(https://fonts.gstatic.com/s/sourcesanspro/v22/6xK1dSBYKcSV-LCoeQqfX1RYOo3qPZ7nsDc.ttf) format("truetype");
+        }
+
+        @font-face {
+            font-family: "Source Sans Pro";
+            font-style: normal;
+            font-weight: 300;
+            src: url(https://fonts.gstatic.com/s/sourcesanspro/v22/6xKydSBYKcSV-LCoeQqfX1RYOo3ik4zwlxdr.ttf) format("truetype");
+        }
+
+        @font-face {
+            font-family: "Source Sans Pro";
+            font-style: normal;
+            font-weight: 400;
+            src: url(https://fonts.gstatic.com/s/sourcesanspro/v22/6xK3dSBYKcSV-LCoeQqfX1RYOo3qOK7g.ttf) format("truetype");
+        }
+
+        @font-face {
+            font-family: "Source Sans Pro";
+            font-style: normal;
+            font-weight: 700;
+            src: url(https://fonts.gstatic.com/s/sourcesanspro/v22/6xKydSBYKcSV-LCoeQqfX1RYOo3ig4vwlxdr.ttf) format("truetype");
+        }
+    </style>
+    <!-- Font Awesome Icons -->
+    <link href="/plugins/fontawesome-free/css/all.min.css" rel="stylesheet"/>
+    <!-- Theme style -->
+    <link href="/dist/css/adminlte.min.css" rel="stylesheet"/>
+    <link href="/dist/css/doce-aurora.css" rel="stylesheet"/>
+    <script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
+</head>
+<body class="hold-transition layout-top-nav">
+<div class="wrapper">
+    <!-- Navbar -->
+    <nav class="main-header navbar navbar-expand-md navbar-light navbar-white">
+        <div class="container">
+            <div>
+                <a class="navbar-brand" href="/">
+                    <img alt="Logo Doce Aurora" class="brand-image img-circle" src="/dist/img/doce-aurora-logo.svg"
+                         style="opacity: 0.8;"/>
+                    <span class="brand-text font-weight-light">Doce Aurora</span>
+                </a>
+            </div>
+
+            <button aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation"
+                    class="navbar-toggler order-1"
+                    data-target="#navbarCollapse" data-toggle="collapse" type="button">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse order-3" id="navbarCollapse">
+                <!-- Left navbar links -->
+                <ul class="navbar-nav">
+                    <li class="nav-item d-flex">
+                        <a class="nav-link" href="/">
+                            <i class="fas fa-store-alt"></i>
+                            Doces em Destaque
+                        </a>
+                    </li>
+                    <li class="nav-item d-flex">
+                        <a class="nav-link" data-widget="navbar-search" href="/cart" role="button">
+                            <i class="fas fa-shopping-cart"></i>
+                            Minha Sacola (<span id="cart-count">0</span>)
+                        </a>
+                    </li>
+                    <li class="nav-item d-flex">
+                        <a class="nav-link" data-widget="navbar-search" href="/orders" role="button">
+                            <i class="fas fa-file-invoice"></i>
+                            Minhas Encomendas
+                        </a>
+                    </li>
+                    {{ if and .Profile .Profile.User }}
+                    <li class="nav-item d-flex align-items-center">
+                        <a class="nav-link" href="/profile/{{.Profile.User.ID}}"><i class="fas fa-user-circle"></i> Minha Conta</a>
+                    </li>
+                    <li class="nav-item d-flex align-items-center justify-between mr-3">
+                        {{if .Profile.User.IsStaff}}
+                        <a class="btn btn-sm btn-primary mr-2 mt-1" href="/dashboard">Administração</a>
+                        {{end}}
+                        <a class="btn btn-sm btn-danger mt-1" href="/auth/logout"> <i
+                                class="fas fa-sign-out-alt"></i> Sair
+                        </a>
+                    </li>
+                    {{else}}
+                    <li class="nav-item d-flex align-items-center">
+                        <a class="nav-link" data-slide="true" data-widget="control-sidebar" href="/auth/login"
+                           role="button"> <i class="fas fa-user"></i> Entrar / Criar conta </a>
+                    </li>
+                    {{end}}
+                </ul>
+            </div>
+
+        </div>
+    </nav>
+
+    <!-- /.navbar -->
+
+    <!-- Content Wrapper. Contains page content -->
+    <div class="content-wrapper">
+        {{embed}}
+    </div>
+    <!-- /.content-wrapper -->
+
+    <!-- Control Sidebar -->
+    <aside class="control-sidebar control-sidebar-dark">
+        <!-- Control sidebar content goes here -->
+    </aside>
+    <!-- /.control-sidebar -->
+
+    {{template "snippets/message" .}}
+
+    <!-- Main Footer -->
+    <footer class="main-footer">
+        <!-- To the right -->
+        <div class="float-right d-none d-sm-inline">Projeto acadêmico • Pedro Moraes</div>
+        <!-- Default to the left -->
+        <strong>Doce Aurora</strong> • Reformulação visual por Pedro Moraes
+    </footer>
+</div>
+<!-- jQuery -->
+<script src="/plugins/jquery/jquery.min.js"></script>
+<!-- Bootstrap 4 -->
+<script src="/plugins/bootstrap/js/bootstrap.bundle.min.js"></script>
+{{ if and .Profile .Profile.User }}
+<script>
+    $(document).ready(function () {
+        function getCartCount() {
+            $.getJSON('/cart/count', function (data) {
+                $('#cart-count').text(data.itemCount);
+            }).fail(function (error) {
+                console.error(error);
+            });
+        }
+
+        getCartCount();
+    });
+</script>
+{{end}}
+</body>
+</html>
