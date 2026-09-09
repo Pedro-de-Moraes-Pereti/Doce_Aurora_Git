@@ -1,12 +1,6 @@
 # Doce Aurora — Confeitaria Online
 
-Projeto acadêmico de uma loja virtual de cupcakes e doces artesanais, reformulado visualmente com uma identidade própria em tons de ameixa, lavanda e creme.
-
-## Autoria desta reformulação
-
-**Pedro Moraes** — reformulação de identidade visual, textos de interface, organização de marca e personalização do projeto.
-
-> Observação de atribuição: esta versão foi adaptada a partir de uma base técnica preexistente do projeto Cupcake Store. A personalização não altera eventuais direitos/licenças da base original e de bibliotecas de terceiros, como AdminLTE, Bootstrap, Go Fiber e GORM.
+Projeto acadêmico de uma loja virtual de cupcakes e doces artesanais, visualmente com uma identidade própria em tons de ameixa, lavanda e creme.
 
 ## Tecnologias
 
