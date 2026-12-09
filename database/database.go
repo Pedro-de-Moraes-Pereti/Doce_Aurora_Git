@@ -4,8 +4,8 @@ import (
 	"doceaurora.local/app/config"
 	"doceaurora.local/app/models"
 	"fmt"
-	"gorm.io/driver/postgres"
 	"github.com/glebarez/sqlite"
+	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
 	"gorm.io/gorm/logger"
 	"log"
@@ -43,7 +43,7 @@ func setupPostgresDatabase() {
 	cfg := config.Get()
 	dsn := fmt.Sprintf(
 		"host=%s user=%s password=%s dbname=%s port=%s sslmode=%s TimeZone=%s",
-		cfg.DBHost, cfg.DBUser, cfg.DBPassword, cfg.DBName, cfg.DBPort, cfg.DBSSLMode,
+		cfg.DBHost, cfg.DBUser, cfg.DBPassword, cfg.DBName, cfg.DBPort, cfg.DBSSLMode, cfg.DBTimezone,
 	)
 
 	db, err := gorm.Open(postgres.Open(dsn), &gorm.Config{})

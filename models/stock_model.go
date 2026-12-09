@@ -35,6 +35,7 @@ type Stock struct {
 	Type      stockType `validate:"required"`
 }
 
+// CountStock soma todas as movimentações (entradas positivas, saídas negativas) do produto.
 func (s *Stock) CountStock(tx *gorm.DB) int {
 	var count int64
 	result := tx.Model(&Stock{}).Where("product_id = ?", s.ProductID).Select("SUM(quantity)").Scan(&count)
@@ -49,6 +50,7 @@ func (s *Stock) Validate() error {
 	return v.Struct(s)
 }
 
+// BeforeSave valida a movimentação e torna a quantidade negativa quando é uma saída.
 func (s *Stock) BeforeSave(tx *gorm.DB) error {
 	if err := s.Validate(); err != nil {
 		return err
@@ -65,6 +67,7 @@ func (s *Stock) BeforeCreate(tx *gorm.DB) error {
 	return s.Validate()
 }
 
+// AfterSave atualiza o estoque atual do produto após cada movimentação.
 func (s *Stock) AfterSave(tx *gorm.DB) error {
 	tx.Model(&Product{}).Where("id = ?", s.ProductID).Update("CurrentStock", s.CountStock(tx))
 	return nil

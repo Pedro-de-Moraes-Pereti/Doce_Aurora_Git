@@ -11,6 +11,7 @@ type Pagination struct {
 	Total int64
 }
 
+// NewPagination cria a paginação, usando valores padrão para página ou limite inválidos.
 func NewPagination(page, limit int) *Pagination {
 	if page <= 0 {
 		page = DefaultPage
@@ -24,6 +25,7 @@ func NewPagination(page, limit int) *Pagination {
 	}
 }
 
+// TotalPages calcula o número de páginas, arredondando para cima.
 func (p *Pagination) TotalPages() int {
 	totalPages := int(p.Total) / p.Limit
 	if int(p.Total)%p.Limit != 0 {

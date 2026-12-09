@@ -18,17 +18,55 @@ Projeto acadêmico de uma loja virtual de cupcakes e doces artesanais, reformula
 
 ## Como executar
 
-1. Copie `.env.example` para `.env`.
-2. Ajuste as variáveis de ambiente se necessário.
-3. Execute:
+Pré-requisito: [Go 1.23 ou superior](https://go.dev/dl/) e conexão com a internet na primeira execução (para baixar as dependências).
+
+1. Clone o repositório:
 
 ```bash
+git clone https://github.com/Pedro-de-Moraes-Pereti/Doce_Aurora_Git.git
+cd Doce_Aurora_Git
+```
+
+2. Crie o arquivo de configuração a partir do exemplo:
+
+```bash
+# Windows (cmd)
+copy .env.example .env
+# Linux / macOS
+cp .env.example .env
+```
+
+3. Execute a aplicação:
+
+```bash
+# Windows (cmd)
 set CGO_ENABLED=0
+# Linux / macOS
+export CGO_ENABLED=0
+
 go mod tidy
 go run .
 ```
 
-Depois, abra no navegador o endereço definido por `APP_HOST` e `APP_PORT`.
+4. Abra no navegador: http://localhost:8080
+
+O banco SQLite (`doce_aurora.db`) é criado automaticamente na primeira execução, já com produtos, configurações da loja e as contas de demonstração abaixo.
+
+No Windows, também é possível dar dois cliques em `INICIAR_DOCE_AURORA.bat`, que faz os passos 2 a 4 automaticamente.
+
+## Testes automatizados
+
+O projeto possui testes unitários e de integração (com banco SQLite temporário) para as principais regras de negócio: cadastro de usuário, senha, carrinho, estoque, pedidos, paginação e configuração da loja.
+
+```bash
+go test ./... -v
+```
+
+Para ver a cobertura dos testes:
+
+```bash
+go test ./models/... ./helpers/... -cover
+```
 
 ## Identidade visual
 

@@ -29,6 +29,7 @@ type ShoppingCart struct {
 	OrderID   uint               `gorm:"default:null"`
 }
 
+// updateTotal recalcula o total do carrinho: soma de preço x quantidade de cada item.
 func (c *ShoppingCart) updateTotal() {
 	var subtotal float64
 	for _, item := range c.Items {
@@ -38,6 +39,7 @@ func (c *ShoppingCart) updateTotal() {
 	c.Total = subtotal
 }
 
+// CountItems retorna a quantidade total de unidades no carrinho (exibida no ícone do carrinho).
 func (c *ShoppingCart) CountItems() int64 {
 	var count int64
 	for _, item := range c.Items {

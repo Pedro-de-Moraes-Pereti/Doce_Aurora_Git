@@ -9,14 +9,17 @@ import (
 	"github.com/gofiber/fiber/v2"
 )
 
+// Auth carrega o usuário da sessão, se houver, sem exigir login.
 func Auth() fiber.Handler {
 	return createSessionHandler(false, false)
 }
 
+// LoginRequired redireciona para o login quando não há usuário autenticado.
 func LoginRequired() fiber.Handler {
 	return createSessionHandler(true, false)
 }
 
+// LoginAndStaffRequired restringe a rota a administradores (IsStaff).
 func LoginAndStaffRequired() fiber.Handler {
 	return createSessionHandler(true, true)
 }

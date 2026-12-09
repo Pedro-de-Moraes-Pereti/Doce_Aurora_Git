@@ -57,14 +57,17 @@ type Order struct {
 	Total            float64             `gorm:"default:0"`
 }
 
+// IsCurrentUserOrder impede que um cliente acesse o pedido de outro cliente.
 func (o *Order) IsCurrentUserOrder(profileID uint) bool {
 	return o.ProfileID == profileID
 }
 
+// CanRedirectToPixPayment indica se o pedido está aguardando pagamento via Pix.
 func (o *Order) CanRedirectToPixPayment() bool {
 	return o.Status == AwaitingPaymentStatus && o.PaymentMethod == PixPaymentMethod
 }
 
+// CanProceedToPayment exige carrinho com valor e pedido ainda em aberto.
 func (o *Order) CanProceedToPayment() bool {
 	return o.ShoppingCart.Total > 0 && o.IsActiveOrAwaitingPayment()
 }
@@ -73,6 +76,7 @@ func (o *Order) CanProceedToCheckout() bool {
 	return o.ShoppingCart.Total > 0 && o.IsActiveOrAwaitingPayment()
 }
 
+// AfterCreate registra a saída de estoque de cada item quando o pedido é criado.
 func (o *Order) AfterCreate(tx *gorm.DB) (err error) {
 	if err = tx.Preload("Profile.User").Preload("ShoppingCart.Items").First(&o).Error; err != nil {
 		return err
@@ -91,6 +95,7 @@ func (o *Order) AfterCreate(tx *gorm.DB) (err error) {
 	return nil
 }
 
+// AfterUpdate devolve os itens ao estoque quando o pedido é cancelado.
 func (o *Order) AfterUpdate(tx *gorm.DB) (err error) {
 	if err = tx.Preload("Profile.User").Preload("ShoppingCart.Items").First(&o).Error; err != nil {
 		return err
@@ -145,6 +150,7 @@ func (o *Order) AfterSave(tx *gorm.DB) (err error) {
 	return err
 }
 
+// BeforeSave calcula a taxa de entrega e o total do pedido (carrinho + entrega).
 func (o *Order) BeforeSave(tx *gorm.DB) (err error) {
 	storeConfig := &StoreConfig{}
 
@@ -160,6 +166,7 @@ func (o *Order) BeforeSave(tx *gorm.DB) (err error) {
 	return err
 }
 
+// BeforeCreate garante que status e forma de pagamento sejam valores conhecidos.
 func (o *Order) BeforeCreate(tx *gorm.DB) (err error) {
 	if err = o.validateStatus(); err != nil {
 		return err

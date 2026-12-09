@@ -23,9 +23,9 @@ func NewProductFilter(query string, page, limit int) *ProductFilter {
 
 type Product struct {
 	gorm.Model
-	Name         string  `gorm:"not null,type:varchar(60)"`
+	Name         string  `gorm:"not null,type:varchar(60)" validate:"required"`
 	Description  string  `gorm:"not null,type:varchar(200)"`
-	Price        float64 `gorm:"not null"`
+	Price        float64 `gorm:"not null" validate:"gt=0"`
 	Ingredients  string  `gorm:"not null,type:varchar(300)"`
 	Image        string
 	Thumbnail    string
@@ -38,6 +38,7 @@ func (p *Product) Validate() error {
 	return v.Struct(p)
 }
 
+// BeforeCreate impede o cadastro de produto sem nome ou com preço zero/negativo.
 func (p *Product) BeforeCreate(tx *gorm.DB) error {
 	if err := p.Validate(); err != nil {
 		return err

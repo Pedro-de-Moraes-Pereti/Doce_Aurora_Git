@@ -37,6 +37,7 @@ func (u *User) Validate() error {
 	return v.Struct(u)
 }
 
+// BeforeCreate valida o usuário e gera o hash da senha antes de gravá-lo.
 func (u *User) BeforeCreate(tx *gorm.DB) error {
 	if err := u.Validate(); err != nil {
 		return err
@@ -49,6 +50,7 @@ func (u *User) BeforeCreate(tx *gorm.DB) error {
 	return nil
 }
 
+// AfterCreate cria automaticamente o perfil vinculado a um novo usuário.
 func (u *User) AfterCreate(tx *gorm.DB) error {
 	var existingProfile Profile
 	result := tx.Where("user_id = ?", u.ID).First(&existingProfile)
@@ -79,10 +81,12 @@ func (u *User) HashPassword() error {
 	return nil
 }
 
+// CheckPassword compara a senha digitada com o hash salvo (usado no login).
 func (u *User) CheckPassword(inputPassword string) error {
 	return bcrypt.CompareHashAndPassword([]byte(u.Password), []byte(inputPassword))
 }
 
+// UpdatePassword troca a senha após confirmar a senha antiga.
 func (u *User) UpdatePassword(oldPassword, newPassword string) error {
 	if err := u.CheckPassword(oldPassword); err != nil {
 		return errors.New("senha antiga incorreta")

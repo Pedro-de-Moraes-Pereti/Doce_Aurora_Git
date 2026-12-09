@@ -27,6 +27,7 @@ func (p *Profile) Validate() error {
 	return v.Struct(p)
 }
 
+// IsProfileComplete exige todos os dados de entrega preenchidos antes de finalizar um pedido.
 func (p *Profile) IsProfileComplete() bool {
 	return p.FirstName != "" &&
 		p.LastName != "" &&

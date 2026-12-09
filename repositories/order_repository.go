@@ -74,12 +74,21 @@ func (r *orderRepository) FindOrCreate(profileID, cartID uint) (models.Order, er
 			return models.Order{}, errors.New("perfil e carrinho não correspondem")
 		}
 
+		// O pedido já nasce com a opção de entrega da loja, para que o total
+		// inclua a taxa de entrega desde o início (antes ficava sem a taxa).
+		isDelivery := true
+		var storeConfig models.StoreConfig
+		if err := r.db.First(&storeConfig).Error; err == nil {
+			isDelivery = storeConfig.DeliveryIsActive
+		}
+
 		order := models.Order{
 			ProfileID:      profileID,
 			ShoppingCart:   cart,
 			ShoppingCartID: cart.ID,
 			Status:         models.ActiveStatus,
 			PaymentMethod:  models.PixPaymentMethod,
+			IsDelivery:     isDelivery,
 		}
 
 		if err = r.db.Create(&order).Error; err != nil {

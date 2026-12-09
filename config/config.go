@@ -32,7 +32,7 @@ var cfg *Config
 func init() {
 	err := godotenv.Load()
 	if err != nil {
-		log.Fatalf("unable to load .env file: %e", err)
+		log.Fatalf("arquivo .env não encontrado: copie o .env.example para .env (%v)", err)
 	}
 
 	cfg = &Config{
@@ -55,14 +55,16 @@ func init() {
 	}
 }
 
+// Get retorna a configuração carregada a partir do arquivo .env.
 func Get() *Config {
 	return cfg
 }
 
+// mustParseBool converte texto em booleano e encerra a aplicação se o valor for inválido.
 func mustParseBool(s string) bool {
 	b, err := strconv.ParseBool(s)
 	if err != nil {
-		log.Fatalf("unable to parse bool: %e", err)
+		log.Fatalf("unable to parse bool: %v", err)
 	}
 	return b
 }

@@ -13,6 +13,7 @@ type ShoppingCartItem struct {
 	ShoppingCartID uint    `gorm:"not null"`
 }
 
+// BeforeSave copia o preço atual do produto para o item do carrinho.
 func (item *ShoppingCartItem) BeforeSave(tx *gorm.DB) error {
 	var product Product
 	if err := tx.First(&product, item.ProductID).Error; err != nil {
@@ -22,6 +23,7 @@ func (item *ShoppingCartItem) BeforeSave(tx *gorm.DB) error {
 	return nil
 }
 
+// updateShoppingCartTotal atualiza o total do carrinho sempre que um item muda.
 func (item *ShoppingCartItem) updateShoppingCartTotal(tx *gorm.DB) error {
 	shoppingCart := &ShoppingCart{}
 	if err := tx.Preload("Items").First(shoppingCart, item.ShoppingCartID).Error; err != nil {
