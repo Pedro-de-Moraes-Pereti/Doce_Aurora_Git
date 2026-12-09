@@ -328,3 +328,59 @@ func TestIntegracao_RetiradaSemTaxaDeEntrega(t *testing.T) {
 		t.Errorf("total = %.2f, esperado 17.80", atualizado.Total)
 	}
 }
+
+// CT-I10: cancelar duas vezes não devolve os itens ao estoque em dobro.
+func TestIntegracao_CancelamentoDuplo(t *testing.T) {
+	db := novoBancoDeTeste(t)
+	cliente := novoCliente(t, db, "cliente@doceaurora.local")
+	produto := novoProduto(t, db, cliente.ID, 8.90, 10)
+
+	cart := &models.ShoppingCart{ProfileID: cliente.ID}
+	db.Create(cart)
+	db.Create(&models.ShoppingCartItem{ShoppingCartID: cart.ID, ProductID: produto.ID, Quantity: 4})
+
+	repo := NewOrderRepository(db)
+	pedido, err := repo.FindOrCreate(cliente.ID, cart.ID)
+	if err != nil {
+		t.Fatalf("falha ao criar pedido: %v", err)
+	}
+
+	if err := repo.Cancel(pedido.ID); err != nil {
+		t.Fatalf("primeiro cancelamento falhou: %v", err)
+	}
+	if err := repo.Cancel(pedido.ID); err == nil {
+		t.Error("o segundo cancelamento deveria ser recusado")
+	}
+	if got := estoqueAtual(t, db, produto.ID); got != 10 {
+		t.Errorf("estoque = %d, esperado 10 (devolvido uma única vez)", got)
+	}
+}
+
+// CT-I11: pedido já enviado não pode ser cancelado.
+func TestIntegracao_NaoCancelaPedidoEnviado(t *testing.T) {
+	db := novoBancoDeTeste(t)
+	cliente := novoCliente(t, db, "cliente@doceaurora.local")
+	produto := novoProduto(t, db, cliente.ID, 8.90, 10)
+
+	cart := &models.ShoppingCart{ProfileID: cliente.ID}
+	db.Create(cart)
+	db.Create(&models.ShoppingCartItem{ShoppingCartID: cart.ID, ProductID: produto.ID, Quantity: 2})
+
+	repo := NewOrderRepository(db)
+	pedido, err := repo.FindOrCreate(cliente.ID, cart.ID)
+	if err != nil {
+		t.Fatalf("falha ao criar pedido: %v", err)
+	}
+
+	pedido.Status = models.DeliveredStatusSent
+	if err := repo.Update(&pedido); err != nil {
+		t.Fatalf("falha ao marcar como enviado: %v", err)
+	}
+
+	if err := repo.Cancel(pedido.ID); err == nil {
+		t.Error("pedido enviado não deveria ser cancelado")
+	}
+	if got := estoqueAtual(t, db, produto.ID); got != 8 {
+		t.Errorf("estoque = %d, esperado 8", got)
+	}
+}

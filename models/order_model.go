@@ -178,6 +178,17 @@ func (o *Order) BeforeCreate(tx *gorm.DB) (err error) {
 	return nil
 }
 
+// CanBeCancelled indica se o pedido ainda pode ser cancelado: não pode estar
+// cancelado (evita devolver os itens ao estoque duas vezes), enviado ou entregue.
+func (o *Order) CanBeCancelled() bool {
+	switch o.Status {
+	case CancelledStatus, DeliveredStatusSent, DeliveredStatusDelivered:
+		return false
+	default:
+		return true
+	}
+}
+
 func (o *Order) IsActiveOrAwaitingPayment() bool {
 	return o.Status == ActiveStatus || o.Status == AwaitingPaymentStatus
 }

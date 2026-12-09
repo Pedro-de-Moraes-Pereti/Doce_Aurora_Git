@@ -128,7 +128,8 @@ func (c *orderController) processPaymentPost(ctx *fiber.Ctx, order *models.Order
 	if err != nil {
 		return "", fmt.Errorf("falha ao carregar configuração da loja: %w", err)
 	}
-	order.IsDelivery = storeConfig.DeliveryIsActive
+	// Respeita a escolha do cliente (entrega ou retirada); só há entrega se a loja oferecer.
+	order.IsDelivery = order.IsDelivery && storeConfig.DeliveryIsActive
 
 	if err := c.orderService.Update(order); err != nil {
 		return "", fmt.Errorf("falha ao atualizar pedido: %w", err)
@@ -144,6 +145,11 @@ func (c *orderController) processPaymentPost(ctx *fiber.Ctx, order *models.Order
 		}
 		pixURL := "https://pix.ae" + order.PixURL
 		return pixURL, nil
+	}
+
+	if order.PaymentMethod == models.CashPaymentMethod {
+		messages.SetSuccessMessage(ctx, "pedido confirmado: pagamento em dinheiro na entrega ou retirada")
+		return "", nil
 	}
 
 	return "", errors.New("método de pagamento não suportado ou resposta não implementada")
@@ -248,11 +254,14 @@ func (c *orderController) Cancel(ctx *fiber.Ctx) error {
 	}
 
 	user := ctx.Locals("Profile").(*models.Profile)
-	if c.isAuthorizedUser(user, &order, user.ID) {
-		if err := c.orderService.Cancel(order.ID); err != nil {
-			messages.SetErrorMessage(ctx, err.Error())
-			return ctx.Redirect("/orders")
-		}
+	if !c.isAuthorizedUser(user, &order, user.ID) {
+		messages.SetErrorMessage(ctx, "você não tem permissão para cancelar este pedido")
+		return ctx.Redirect("/orders")
+	}
+
+	if err := c.orderService.Cancel(order.ID); err != nil {
+		messages.SetErrorMessage(ctx, err.Error())
+		return ctx.Redirect("/orders")
 	}
 
 	messages.SetSuccessMessage(ctx, "pedido cancelado com sucesso")

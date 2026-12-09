@@ -130,7 +130,7 @@ func (s *orderService) processPixPayment(order *models.Order) error {
 
 func (s *orderService) Cancel(id uint) error {
 	if err := s.orderRepository.Cancel(id); err != nil {
-		return errors.New("falha ao cancelar o pedido")
+		return errors.New("falha ao cancelar o pedido: " + err.Error())
 	}
 
 	return nil

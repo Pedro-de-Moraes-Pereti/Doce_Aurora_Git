@@ -211,34 +211,84 @@ func (s ProductSeeder) Seed(db *gorm.DB) error {
 		},
 	}
 
+	adminProfileID, err := findAdminProfileID(db)
+	if err != nil {
+		return err
+	}
+
 	for i := range products {
 		product := &products[i]
+		initialStock := product.CurrentStock
+
 		var existing models.Product
 		result := db.Where("name = ?", product.Name).First(&existing)
 		if result.Error == nil {
-			// Mantém o catálogo atualizado mesmo em bancos de dados já existentes.
+			// Mantém preço e status do catálogo atualizados, mas NÃO sobrescreve o
+			// estoque: ele é sempre a soma das movimentações (entradas e saídas).
 			if err := db.Model(&existing).Updates(map[string]interface{}{
-				"description":   product.Description,
-				"price":         product.Price,
-				"ingredients":   product.Ingredients,
-				"image":         product.Image,
-				"thumbnail":     product.Thumbnail,
-				"current_stock": product.CurrentStock,
-				"is_active":     true,
+				"description": product.Description,
+				"price":       product.Price,
+				"ingredients": product.Ingredients,
+				"image":       product.Image,
+				"thumbnail":   product.Thumbnail,
+				"is_active":   true,
 			}).Error; err != nil {
 				return err
 			}
-			continue
+			product = &existing
+		} else if result.Error != gorm.ErrRecordNotFound {
+			return result.Error
+		} else if err := db.Create(product).Error; err != nil {
+			return err
 		}
 
-		if result.Error != gorm.ErrRecordNotFound {
-			return result.Error
-		}
-		if err := db.Create(product).Error; err != nil {
+		if err := ensureInitialStock(db, product.ID, adminProfileID, initialStock); err != nil {
 			return err
 		}
 	}
 	return nil
+}
+
+// findAdminProfileID devolve o perfil do administrador, usado como responsável
+// pela entrada inicial de estoque dos produtos de exemplo.
+func findAdminProfileID(db *gorm.DB) (uint, error) {
+	var admin models.User
+	if err := db.Where("email = ?", adminEmail).First(&admin).Error; err != nil {
+		return 0, err
+	}
+	var profile models.Profile
+	if err := db.Where("user_id = ?", admin.ID).First(&profile).Error; err != nil {
+		return 0, err
+	}
+	return profile.ID, nil
+}
+
+// ensureInitialStock registra a entrada inicial de estoque de um produto de
+// exemplo, caso o administrador ainda não tenha lançado nenhuma entrada para ele.
+// (Entradas feitas por clientes são devoluções de pedidos cancelados e não contam.) Antes, o estoque inicial
+// era gravado direto no produto, sem movimentação: na primeira venda o sistema
+// recalculava o estoque pela soma das movimentações e ele ficava negativo.
+func ensureInitialStock(db *gorm.DB, productID, profileID uint, quantity int) error {
+	if quantity <= 0 {
+		return nil
+	}
+
+	var entries int64
+	if err := db.Model(&models.Stock{}).
+		Where("product_id = ? AND type = ? AND profile_id = ?", productID, models.StockEntrada, profileID).
+		Count(&entries).Error; err != nil {
+		return err
+	}
+	if entries > 0 {
+		return nil
+	}
+
+	return db.Create(&models.Stock{
+		ProfileID: profileID,
+		ProductID: productID,
+		Quantity:  quantity,
+		Type:      models.StockEntrada,
+	}).Error
 }
 
 func createRecordIfNotExists(db *gorm.DB, value interface{}, query string, args ...interface{}) error {

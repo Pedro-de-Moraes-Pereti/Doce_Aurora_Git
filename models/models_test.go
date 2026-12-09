@@ -221,6 +221,22 @@ func TestOrder_ValidaStatusEPagamento(t *testing.T) {
 	}
 }
 
+// CT-U19: pedido cancelado, enviado ou entregue não pode ser cancelado.
+func TestOrder_CanBeCancelled(t *testing.T) {
+	podem := []ShoppingCartStatus{ActiveStatus, AwaitingPaymentStatus, PaymentApprovedStatus, ProcessingStatus, DeliveredStatusAwaiting}
+	for _, s := range podem {
+		if !(&Order{Status: s}).CanBeCancelled() {
+			t.Errorf("pedido com status %q deveria poder ser cancelado", s)
+		}
+	}
+	naoPodem := []ShoppingCartStatus{CancelledStatus, DeliveredStatusSent, DeliveredStatusDelivered}
+	for _, s := range naoPodem {
+		if (&Order{Status: s}).CanBeCancelled() {
+			t.Errorf("pedido com status %q não deveria poder ser cancelado", s)
+		}
+	}
+}
+
 // ---------- Perfil ----------
 
 // CT-U16: o pedido só é finalizado com perfil completo.

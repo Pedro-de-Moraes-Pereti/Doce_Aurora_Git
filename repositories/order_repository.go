@@ -185,6 +185,10 @@ func (r *orderRepository) Cancel(id uint) error {
 		return err
 	}
 
+	if !foundOrder.CanBeCancelled() {
+		return errors.New("este pedido não pode mais ser cancelado")
+	}
+
 	foundOrder.Status = models.CancelledStatus
 	if err := r.db.Save(&foundOrder).Error; err != nil {
 		log.Errorf("OrderRepository.Cancel: %s", err.Error())
